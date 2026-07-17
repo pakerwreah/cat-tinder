@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { TabList, TabSlot, TabTrigger, type TabTriggerSlotProps, Tabs } from 'expo-router/ui';
 
@@ -20,14 +20,16 @@ export default function TabLayout() {
   }, [catsClient]);
 
   return (
-    <Tabs className="gap-2 mt-safe">
-      <TabList className="mt-2 self-center rounded-full bg-gray-300 p-0.5 shadow-drop">
-        <TabTrigger name="home" href="/home" asChild>
-          <TabButton Icon={FlameIcon} color="#EC537E" />
-        </TabTrigger>
-        <TabTrigger name="favourites" href="/favourites" asChild>
-          <TabButton Icon={StarIcon} color="gold" />
-        </TabTrigger>
+    <Tabs>
+      <TabList asChild>
+        <View className="mt-2 self-center rounded-full bg-gray-300 p-0.5 shadow-drop">
+          <TabTrigger name="home" href="/home" asChild>
+            <TabButton Icon={FlameIcon} color="#EC537E" />
+          </TabTrigger>
+          <TabTrigger name="favourites" href="/favourites" asChild>
+            <TabButton Icon={StarIcon} color="gold" />
+          </TabTrigger>
+        </View>
       </TabList>
       <TabSlot />
     </Tabs>
