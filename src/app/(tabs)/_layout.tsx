@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { TabList, TabSlot, TabTrigger, type TabTriggerSlotProps, Tabs } from 'expo-router/ui';
 
@@ -13,16 +13,18 @@ export default function TabLayout() {
   return (
     <Tabs>
       <TabSlot />
-      <TabList className="absolute bottom-8 self-center rounded-full bg-white px-3 shadow-drop">
-        <TabTrigger name="(home)" href="/home" asChild>
-          <TabButton Icon={PawIcon} />
-        </TabTrigger>
-        <TabTrigger name="chat" href="/chat" asChild>
-          <TabButton Icon={ChatIcon} />
-        </TabTrigger>
-        <TabTrigger name="profile" href="/profile" asChild>
-          <TabButton Icon={ProfileIcon} />
-        </TabTrigger>
+      <TabList asChild>
+        <View className="absolute bottom-8 self-center rounded-full bg-white px-3 shadow-drop">
+          <TabTrigger name="(home)" href="/home" asChild>
+            <TabButton Icon={PawIcon} />
+          </TabTrigger>
+          <TabTrigger name="chat" href="/chat" asChild>
+            <TabButton Icon={ChatIcon} />
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton Icon={ProfileIcon} />
+          </TabTrigger>
+        </View>
       </TabList>
     </Tabs>
   );

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { type PanGesture } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
@@ -24,10 +24,16 @@ describe('HomeScreen', () => {
     );
     jest.spyOn(catsClient, 'getImages');
     jest.spyOn(catsClient, 'addFavourite');
+
+    jest.useFakeTimers();
   });
 
-  function renderHomeScreen() {
-    render(
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  async function renderHomeScreen() {
+    return render(
       <QueryClientProvider client={queryClient}>
         <CatsClientProvider client={catsClient}>
           <HomeScreen />
@@ -39,19 +45,18 @@ describe('HomeScreen', () => {
   it('Swipe Left (dislike)', async () => {
     catsClient.getImages.mockResolvedValueOnce(makeCatsResult(5));
 
-    renderHomeScreen();
+    const { findAllByTestId, getAllByTestId } = await renderHomeScreen();
 
-    const cards = await screen.findAllByTestId('cat-image-card');
-    expect(cards.length).toBe(5);
+    expect(await findAllByTestId('cat-image-card')).toHaveLength(5);
 
     const panGesture = getByGestureTestId('pan-gesture');
 
-    fireGestureHandler<PanGesture>(panGesture, [{ translationX: 0 }, { translationX: -1000 }]);
-
-    await waitFor(() => {
-      const cards = screen.getAllByTestId('cat-image-card');
-      expect(cards.length).toBe(4);
+    await act(() => {
+      fireGestureHandler<PanGesture>(panGesture, [{ translationX: 0 }, { translationX: -1000 }]);
+      jest.advanceTimersByTime(500);
     });
+
+    expect(getAllByTestId('cat-image-card')).toHaveLength(4);
 
     expect(catsClient.addFavourite).not.toHaveBeenCalled();
   });
@@ -59,19 +64,18 @@ describe('HomeScreen', () => {
   it('Swipe Right (like)', async () => {
     catsClient.getImages.mockResolvedValueOnce(makeCatsResult(5));
 
-    renderHomeScreen();
+    const { findAllByTestId, getAllByTestId } = await renderHomeScreen();
 
-    const cards = await screen.findAllByTestId('cat-image-card');
-    expect(cards.length).toBe(5);
+    expect(await findAllByTestId('cat-image-card')).toHaveLength(5);
 
     const panGesture = getByGestureTestId('pan-gesture');
 
-    fireGestureHandler<PanGesture>(panGesture, [{ translationX: 0 }, { translationX: 1000 }]);
-
-    await waitFor(() => {
-      const cards = screen.getAllByTestId('cat-image-card');
-      expect(cards.length).toBe(4);
+    await act(() => {
+      fireGestureHandler<PanGesture>(panGesture, [{ translationX: 0 }, { translationX: 1000 }]);
+      jest.advanceTimersByTime(500);
     });
+
+    expect(getAllByTestId('cat-image-card')).toHaveLength(4);
 
     expect(catsClient.addFavourite).toHaveBeenCalledWith('1');
   });
@@ -79,23 +83,22 @@ describe('HomeScreen', () => {
   it('Tap dislike button', async () => {
     catsClient.getImages.mockResolvedValueOnce(makeCatsResult(5));
 
-    renderHomeScreen();
+    const { findAllByTestId, getAllByTestId, getByTestId } = await renderHomeScreen();
 
-    const dislikeBtn = screen.getByTestId('dislike-btn');
+    const dislikeBtn = getByTestId('dislike-btn');
 
     expect(dislikeBtn).toBeDisabled();
 
-    const cards = await screen.findAllByTestId('cat-image-card');
-    expect(cards.length).toBe(5);
+    expect(await findAllByTestId('cat-image-card')).toHaveLength(5);
 
     expect(dislikeBtn).toBeEnabled();
 
-    fireEvent.press(dislikeBtn);
-
-    await waitFor(() => {
-      const cards = screen.getAllByTestId('cat-image-card');
-      expect(cards.length).toBe(4);
+    await act(async () => {
+      await fireEvent.press(dislikeBtn);
+      jest.advanceTimersByTime(500);
     });
+
+    expect(getAllByTestId('cat-image-card')).toHaveLength(4);
 
     expect(catsClient.addFavourite).not.toHaveBeenCalled();
   });
@@ -103,23 +106,22 @@ describe('HomeScreen', () => {
   it('Tap like button', async () => {
     catsClient.getImages.mockResolvedValueOnce(makeCatsResult(5));
 
-    renderHomeScreen();
+    const { findAllByTestId, getAllByTestId, getByTestId } = await renderHomeScreen();
 
-    const likeBtn = screen.getByTestId('like-btn');
+    const likeBtn = getByTestId('like-btn');
 
     expect(likeBtn).toBeDisabled();
 
-    const cards = await screen.findAllByTestId('cat-image-card');
-    expect(cards.length).toBe(5);
+    expect(await findAllByTestId('cat-image-card')).toHaveLength(5);
 
     expect(likeBtn).toBeEnabled();
 
-    fireEvent.press(likeBtn);
-
-    await waitFor(() => {
-      const cards = screen.getAllByTestId('cat-image-card');
-      expect(cards.length).toBe(4);
+    await act(async () => {
+      await fireEvent.press(likeBtn);
+      jest.advanceTimersByTime(500);
     });
+
+    expect(getAllByTestId('cat-image-card')).toHaveLength(4);
 
     expect(catsClient.addFavourite).toHaveBeenCalledWith('1');
   });

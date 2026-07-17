@@ -6,13 +6,13 @@ import { Image } from 'expo-image';
 
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  runOnJS,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { type CatImage } from '@/lib/cats/types';
 
@@ -44,8 +44,10 @@ export const CatImageCard = memo(function CatImageCard({
       translateX.value = withTiming(
         (action === 'right' ? width : -width) * 1.5,
         { duration: 300 },
-        () => {
-          runOnJS(onSwipe)(image.id, action);
+        (isFinished) => {
+          if (isFinished) {
+            scheduleOnRN(onSwipe, image.id, action);
+          }
         },
       );
     },
@@ -66,8 +68,10 @@ export const CatImageCard = memo(function CatImageCard({
       translateX.value = withTiming(
         (translateX.value > 0 ? width : -width) * 1.5,
         { duration: 200 },
-        () => {
-          runOnJS(onSwipe)(image.id, translateX.value > 0 ? 'right' : 'left');
+        (isFinished) => {
+          if (isFinished) {
+            scheduleOnRN(onSwipe, image.id, translateX.value > 0 ? 'right' : 'left');
+          }
         },
       );
     });

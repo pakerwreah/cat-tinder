@@ -6,8 +6,6 @@
     "orientation": "portrait",
     "icon": "./src/assets/images/logo.png",
     "scheme": "cat-tinder",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": false
     },
@@ -16,7 +14,7 @@
         "foregroundImage": "./src/assets/images/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "package": "com.anonymous.cattinder"
     },
     "plugins": [
       "expo-router",
@@ -28,7 +26,9 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true

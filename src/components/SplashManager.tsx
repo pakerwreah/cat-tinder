@@ -41,7 +41,7 @@ export function SplashManager({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (loaded) {
-      void SplashScreen.hideAsync();
+      SplashScreen.hide();
     }
   }, [loaded]);
 
